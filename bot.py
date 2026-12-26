@@ -19,4 +19,4 @@ def start(message):
 def help(message):
     bot.reply_to(message, "Nu qunnamaa: @oromowisdomofficial")
 
-bot.infinity_polling()ű
+bot.infinity_polling()
