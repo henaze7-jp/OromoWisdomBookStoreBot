@@ -5,7 +5,7 @@ from telebot import types
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 TOKEN = os.getenv("BOT_TOKEN")
-ADMIN_ID = os.getenv("ADMIN_ID")
+ADMIN_ID = os.getenv("ADMIN_ID", "").strip()
 CBE_ACCOUNT = "1000433352468 (Henok Teshome)"
 
 bot = telebot.TeleBot(TOKEN)
@@ -136,7 +136,7 @@ def help_cmd(message):
 def handle_receipt(message):
     user = message.from_user
 
-    # አድሚን የ PDF ፋይል (Document) ሲልክ የ file_id ቁጥሩን ይመልሳል
+    # አድሚን PDF (Document) ሲልክ የ file_id ቁጥሩን ይመልሳል
     if message.content_type == 'document' and str(user.id) == str(ADMIN_ID):
         bot.reply_to(message, message.document.file_id)
         return
