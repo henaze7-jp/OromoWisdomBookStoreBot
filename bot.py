@@ -11,7 +11,7 @@ CBE_ACCOUNT = "1000433352468 (Henok Teshome)"
 bot = telebot.TeleBot(TOKEN)
 
 # 📚 የመጻሕፍት ዝርዝር
-# ቀጣይ ሳምንት አዲስ መጽሐፍ ለመጨመር ከ "2": { ... } በታች ሌላ "3": { ... } ብለው ይጨምሩ
+# ቀጣይ ሳምንት አዲስ መጽሐፍ ለመጨመር ከ "2": { ... } በታች "3": { ... } ብለህ ጨምር
 BOOKS = {
     "1": {
         "title": "Hojii Online fi Bilbilaan Galii Argachuu",
@@ -136,8 +136,8 @@ def help_cmd(message):
 def handle_receipt(message):
     user = message.from_user
 
-    # አድሚን PDF ልኮ ከጽሑፉ ላይ "fileid" ካለ የ PDF መለያ ቁጥሩን ይመልሳል
-    if message.content_type == 'document' and message.caption and "fileid" in message.caption.lower():
+    # አድሚን የ PDF ፋይል (Document) ሲልክ የ file_id ቁጥሩን ይመልሳል
+    if message.content_type == 'document' and str(user.id) == str(ADMIN_ID):
         bot.reply_to(message, message.document.file_id)
         return
 
