@@ -6,12 +6,12 @@ from telebot import types
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 TOKEN = os.getenv("BOT_TOKEN")
-ADMIN_ID = os.getenv("ADMIN_ID", "").strip()
+ADMIN_ID = "661177666"
 CBE_ACCOUNT = "1000433352468 (Henok Teshome)"
 
 bot = telebot.TeleBot(TOKEN)
 
-# 📚 የመጻሕፍት ዝርዝር (አዲስ መጽሐፍ ለመጨመር "3": {...} ብለው ይጨምሩ)
+# 📚 የመጻሕፍት ዝርዝር
 BOOKS = {
     "1": {
         "title": "Hojii Online fi Bilbilaan Galii Argachuu",
@@ -159,11 +159,10 @@ def help_cmd(message):
 
 @bot.message_handler(commands=['approve'])
 def admin_approve(message):
-    if str(message.from_user.id) != str(ADMIN_ID):
+    if str(message.from_user.id) != ADMIN_ID:
         return
 
     parts = message.text.split()
-    # /approve <user_id> <book_key>
     if len(parts) < 3:
         bot.reply_to(message, "⚠️ Fakkii: /approve <USER_ID> <BOOK_KEY>\nFkn: /approve 123456789 1")
         return
@@ -216,7 +215,7 @@ def admin_approve(message):
 
 @bot.message_handler(commands=['sales', 'shiyaa'])
 def admin_sales(message):
-    if str(message.from_user.id) != str(ADMIN_ID):
+    if str(message.from_user.id) != ADMIN_ID:
         return
 
     sales = load_sales()
@@ -235,14 +234,24 @@ def admin_sales(message):
     bot.reply_to(message, "\n".join(lines), parse_mode="HTML")
 
 
-# ----------------- RECEIPT & PDF FILE ID -----------------
+# ----------------- FILE ID & RECEIPT -----------------
+
+@bot.message_handler(commands=['fileid'])
+def get_file_id_cmd(message):
+    if str(message.from_user.id) != ADMIN_ID:
+        return
+    if message.reply_to_message and message.reply_to_message.document:
+        bot.reply_to(message, message.reply_to_message.document.file_id)
+    else:
+        bot.reply_to(message, "⚠️ PDF (document) message irratti reply gochaa /fileid ergaa.")
+
 
 @bot.message_handler(content_types=['photo', 'document'])
 def handle_receipt(message):
     user = message.from_user
 
     # አድሚን Document ሲልክ -> file_id ይመልሳል
-    if message.content_type == 'document' and str(user.id) == str(ADMIN_ID):
+    if message.content_type == 'document' and str(user.id) == ADMIN_ID:
         bot.reply_to(message, message.document.file_id)
         return
 
@@ -267,12 +276,11 @@ def handle_receipt(message):
         "Galatoomaa! 🙏"
     )
 
-    if ADMIN_ID:
-        try:
-            bot.forward_message(int(ADMIN_ID), message.chat.id, message.message_id)
-            bot.send_message(int(ADMIN_ID), caption, parse_mode="HTML")
-        except Exception as e:
-            print(f"Admin forward error: {e}")
+    try:
+        bot.forward_message(int(ADMIN_ID), message.chat.id, message.message_id)
+        bot.send_message(int(ADMIN_ID), caption, parse_mode="HTML")
+    except Exception as e:
+        print(f"Admin forward error: {e}")
 
 
 @bot.message_handler(func=lambda message: True)
